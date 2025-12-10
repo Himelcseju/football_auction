@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Team {
+  id              Int      @id @default(autoincrement())
+  name            String   @unique
+  ownerName       String
+  logo            String?
+  budget          Float    @default(100.0)
+  remainingBudget Float    @default(100.0)
+  maxPlayers      Int      @default(25)
+  currentPlayers  Int      @default(0)
+  players         Player[]
+  bids            Bid[]
+}
+
+model Player {
+  id             Int      @id @default(autoincrement())
+  name           String
+  age            Int
+  country        String
+  role           String
+  basePrice      Float
+  currentBid     Float    @default(0)
+  status         String   @default("UNSOLD") // UNSOLD, IN_AUCTION, SOLD, WITHDRAWN
+  soldToTeam     Team?    @relation(fields: [soldToTeamId], references: [id])
+  soldToTeamId   Int?
+  soldPrice      Float?
+  profilePic     String?
+  stats          String?  // JSON stored as string for SQLite
+  bids           Bid[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Bid {
+  id         Int      @id @default(autoincrement())
+  amount     Float
+  team       Team     @relation(fields: [teamId], references: [id])
+  teamId     Int
+  player     Player   @relation(fields: [playerId], references: [id])
+  playerId   Int
+  createdAt  DateTime @default(now())
+}
